@@ -6,9 +6,9 @@ $message  =  "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (($_POST["action"] ?? "") === "delete"){
         $id = filter_var(
-            $_POST["id"] ?? "",
+            $_POST["id"] ?? "", 
             FILTER_VALIDATE_INT,
-            ["options" => ["min_range => 1"]]
+            ["options" => ["min_range" => 1]]
         );
         if ($id === false) {
             http_response_code(400);
@@ -63,14 +63,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ]);
         $message = "Recipe added:)";
     }
-    $statement = $pdo->query(
+   
+}
+
+ $statement = $pdo->query(
         "SELECT id, name, description, ingredients, instructions,
         prep_time_minutes, servings,category 
         FROM recipes
         ORDER BY id DESC"
     );
     $recipes = $statement->fetchAll();
-}
 
 ?>
 
@@ -81,6 +83,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Recipebook</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+    <script src="animations.js"></script>
 </head>
 <body>
     
@@ -125,32 +130,47 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <?php else: ?>
     <div class="recipe-list">
         <?php foreach ($recipes as $recipe): ?>
+
             <article class="recipe-card">
                 <h3><?= htmlspecialchars($recipe["name"], ENT_QUOTES, "UTF-8") ?></h3>
-                <p><?= htmlspecialchars($recipe["description"], ENT_QUOTES, "UTF-8") ?></p>
-                <p><strong>Ingredients:</strong>
-                <?= nl2br(htmlspecialchars($recipe["ingredients"], ENT_QUOTES, "UTF-8")) ?>
-                </p>
+                <div class="expandable-text">
+                    <p class="expandable-content"><?= nl2br(htmlspecialchars($recipe["description"], ENT_QUOTES, "UTF-8")) ?></p>
+                    <button class="text-toggle" type="button" hidden>Read More</button>
+                </div>
+                
+                <p><strong>Ingredients:</strong> </p>
+                <div class="expandable-text">
+                    <p class="expandable-content"><?= nl2br(htmlspecialchars($recipe["ingredients"], ENT_QUOTES, "UTF-8")) ?></p>
+                </div>
+                
                 <p><strong>Instructions:</strong>
+                <div class="expandable-text">
+                    <p class="expandable-content"><?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?></p>
+                </div>
                 <?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?>
                 </p>
+
                 <p><strong>Preparation time:</strong>
                 <?= (int) $recipe["prep_time_minutes"] ?> minutes
             </p>
+
             <p><strong>Servings:</strong>
             <?= (int) $recipe["servings"] ?> 
         </p>
+
         <p><strong>Category</strong>
         <?= htmlspecialchars($recipe["category"], ENT_QUOTES, "UTF-8") ?>
     </p>
-    <form action="post">
-        <input type="hidden" name="action" value="date">
+
+    <form method="post">
+        <input type="hidden" name="action" value="delete">
         <input type="hidden" name="id" value="<?= (int) $recipe["id"] ?>">
         <button type="submit" class="delete-button">Delete recipe</button>
     </form>
+
             </article>
             <?php endforeach; ?>
     </div>
     <?php endif; ?>
     </body>
-</html>
+    </html>
