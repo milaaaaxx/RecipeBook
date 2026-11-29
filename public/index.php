@@ -85,7 +85,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
-    <script src="animations.js"></script>
+    <script src="animation.js" defer></script>
+    
 </head>
 <body>
     
@@ -141,11 +142,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <p><strong>Ingredients:</strong> </p>
                 <div class="expandable-text">
                     <p class="expandable-content"><?= nl2br(htmlspecialchars($recipe["ingredients"], ENT_QUOTES, "UTF-8")) ?></p>
+                      <button class="text-toggle" type="button" hidden>Read More</button>
                 </div>
                 
                 <p><strong>Instructions:</strong>
                 <div class="expandable-text">
                     <p class="expandable-content"><?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?></p>
+                      <button class="text-toggle" type="button" hidden>Read More</button>
                 </div>
                 <?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?>
                 </p>

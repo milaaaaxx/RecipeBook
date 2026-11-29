@@ -94,16 +94,16 @@ h2{
 .delete-button:hover{
     background: #bd3f55;
     transform: translateY(-2px);
-    box-shadow: 0 6px 14px #44305b40;
+    box-shadow: 0 sss6px 14px #44305b40;
 }
 .expandable-content{
     line-height:1.5;
     display:-webkit-box;
     -webkit-box-orient:vertical;
-    -webkit-line-camp:3;
+    -webkit-line-clamp: 3;
     overflow:hidden;
 }
-.expandable-content.is-expanend{
+.expandable-content.is-expanded{
     display: block;
 }
 .text-toggle{
