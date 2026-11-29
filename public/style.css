@@ -78,3 +78,43 @@ h2{
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
+
+.delete-button{
+    width: 100%;
+    margin-top: 16px;
+    padding: 11px;
+    border: 0;
+    border-radius: 10px;
+    background: #d95c70;
+    color: white;
+    font: inherit;  
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2, background 0.2s;
+}
+.delete-button:hover{
+    background: #bd3f55;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px #44305b40;
+}
+.expandable-content{
+    line-height:1.5;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-camp:3;
+    overflow:hidden;
+}
+.expandable-content.is-expanend{
+    display: block;
+}
+.text-toggle{
+    margin-top:6px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #7951a8;
+    color: white;
+    cursor: pointer;
+}
+.text-toggle:hover{
+    background:     #68418f;
+}
