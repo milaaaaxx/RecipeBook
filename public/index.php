@@ -45,6 +45,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $message = "Please fill in the recipe name, ingredients, and instructions";
     } elseif ($prepTime === false || $servings === false) {
         $message = "Please enter a valid preparation time  and serving count.";
+    }else {
+    $duplicateCheck = $pdo->prepare(
+        "SELECT id FROM recipes
+         WHERE LOWER(name) = LOWER(:name)
+         LIMIT 1"
+    );
+    $duplicateCheck->execute(["name" => $name]);
+
+    if ($duplicateCheck->fetch()) {
+        $message = "You already saved a recipe with this name.";
     } else {
         $statement = $pdo->prepare(
             "INSERT INTO recipes
@@ -52,6 +62,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             VALUES
             (:name, :description, :ingredients, :instructions, :prep_time_minutes, :servings, :category)"
         );
+
         $statement->execute([
             "name" => $name,
             "description" => $description,
@@ -61,10 +72,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             "servings" => $servings,
             "category" => $category,
         ]);
-        $message = "Recipe added:)";
+
+        $message = "Recipe added :)";
     }
-   
 }
+
+    
+
+}
+
+
+
 
  $statement = $pdo->query(
         "SELECT id, name, description, ingredients, instructions,
@@ -72,6 +90,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         FROM recipes
         ORDER BY id DESC"
     );
+    
     $recipes = $statement->fetchAll();
 
 ?>
@@ -92,39 +111,63 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     
 
 
-<h1>Recipebook</h1>
+<header class="page-header">
+    <h1>RecipeBook</h1>
+    <a href="#saved-recipes" class="saved-link">Saved Recipes</a>
+    
+</header>
 
 <form method="post" class="recipe-form">
-    <label for="name">recipebook</label>
-    <input id="" name="name" required>
+    <div class="form-field">
+        <label for="name">Recipe Name</label>
+        <input id="name" name="name" required>
+    </div>
 
-    <label for="description">Description</label>
-    <textarea name="description" id="description"></textarea>
+    <div class="form-field">
+        <label for="description">Description</label>
+        <textarea name="description" id="description"></textarea>
+    </div>
 
-    <label for="ingredients">Ingredients</label>
-    <textarea name="ingredients" id="ingredients" required></textarea>
+    <div class="form-field wide-field">
+        <label for="ingredients">Ingredients</label>
+        <textarea name="ingredients" id="ingredients" required></textarea>
+    </div>
 
-    <label for="instructions">Instructions</label>
-    <textarea name="instructions" id="instructions"></textarea>
+    <div class="form-field wide-field">
+        <label for="instructions">Instructions</label>
+        <textarea name="instructions" id="instructions"></textarea>
+    </div>
 
-    <label for="prep_time_minutes">Preparation time</label>
-    <input name="prep_time_minutes" id="prep_time_minutes" type="number" min="0">
+    <div class="form-field">
+        <label for="prep_time_minutes">Preparation time</label>
+        <input name="prep_time_minutes" id="prep_time_minutes" type="number" min="0">
+    </div>
 
-    <label for="servings">Servings</label>
-    <input type="number" id="servings" name="servings">
+    <div class="form-field">
+        <label for="servings">Servings</label>
+        <input type="number" id="servings" name="servings" min="1">
+    </div>
 
-    <label for="category">Category</label>
-    <input id="category" name="category">
+    <div class="form-field">
+        <label for="category">Category</label>
+        <input id="category" name="category">
+    </div>
 
+    <button type="button" id="suggest-recipe">Suggest a recipe</button>
     <button type="submit">Add Recipe</button>
 </form>
+
+<h2>Free recipe ideas</h2>
+
+<section id="suggestion" aria-live="polite"></section>
 
 <?php if ($message !== ""): ?>
 <p><?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?></p>
 <?php endif; ?>
 
 
-<h2>Saved Recipes</h2>
+<h2 id="saved-recipes">Saved Recipes</h2>
+
 
 <?php if (empty($recipes)): ?>
 <p>No recipes yet. Add your first one</p>
@@ -148,9 +191,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <p><strong>Instructions:</strong>
                 <div class="expandable-text">
                     <p class="expandable-content"><?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?></p>
-                      <button class="text-toggle" type="button" hidden>Read More</button>
-                </div>
-                <?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?>
+                     <?= nl2br(htmlspecialchars($recipe["instructions"], ENT_QUOTES, "UTF-8")) ?>   
+                    <button class="text-toggle" type="button" hidden>Read More</button> 
+                    </div>
+                
+              
                 </p>
 
                 <p><strong>Preparation time:</strong>
